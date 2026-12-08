@@ -1,283 +1,53 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import LeftPanel from "@/app/view/LeftPanel";
-import MainPanel from "@/app/view/MainPanel";
-import { Tab, TABS } from "@/app/config/constants";
-import ProjectStrip from "@/app/view/projects/ProjectStrip";
-import ProjectMain from "@/app/view/projects/ProjectMain";
-import ProjectAside from "@/app/view/projects/ProjectAside";
-import { Project } from "@/app/config/projects";
-import useOrientationLock from "@/app/hooks/useOrientationLock";
-import useDisableEdgeSwipeNav from "@/app/hooks/useDisableEdgeSwipeNav";
-import ForcedOrientation from "@/app/components/ForcedOrientation";
-import MobileTabHeader from "@/app/components/MobileTabHeader";
-import MobileHeader from "@/app/components/MobileFooter";
-import MobileGifStrip from "@/app/components/MobileGifStrip";
-import PongLoader from "@/app/components/PongLoader";
-import { useLayoutMode } from "@/app/hooks/useDeviceClass";
-import useHomeAssetPreload from "@/app/hooks/useHomeAssetPreload";
-
-const SPLASH_MS = 2000;
-const EXIT_MS = 340;
+/* eslint-disable @next/next/no-img-element */
+import { useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import NavBar from "@/app/components/NavBar";
+import type { TabId } from "@/app/config/nav";
+import { CLOUD_FLOAT_ANIMATE } from "@/app/config/motion";
+import Watermark from "@/app/components/Watermark";
+import HangingItem from "@/app/components/HangingItem";
+import { THREAD_ITEMS } from "@/app/config/thread";
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<Tab>(TABS[0]);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [showNames, setShowNames] = useState(false);
-  const [mobilePane, setMobilePane] = useState<"main" | "aside">("main");
-  const isPhoneLayout = useLayoutMode() === "phone";
-  const [stripMounted, setStripMounted] = useState(false);
-  const [mainVisible, setMainVisible] = useState(false);
-  const [showSplash, setShowSplash] = useState(true);
-
-  useHomeAssetPreload();
-
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setShowSplash(false);
-      setMainVisible(true);
-    }, SPLASH_MS);
-    return () => clearTimeout(t);
-  }, []);
-
-  useOrientationLock();
-  useDisableEdgeSwipeNav();
-  const stripTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const selectedProjectRef = useRef(selectedProject);
-  const isReturning = useRef(false);
-  const hasHistoryEntry = useRef(false);
-
-  useEffect(() => { selectedProjectRef.current = selectedProject; }, [selectedProject]);
-
-  useEffect(() => {
-    if (selectedProject) {
-      clearTimeout(closeTimer.current);
-      setMainVisible(true);
-      setMobilePane("main");
-      stripTimer.current = setTimeout(() => setStripMounted(true), 490);
-      if (!hasHistoryEntry.current) {
-        window.history.pushState({ projectOpen: true }, "");
-        hasHistoryEntry.current = true;
-      }
-    } else {
-      clearTimeout(stripTimer.current);
-      setStripMounted(false);
-      hasHistoryEntry.current = false;
-    }
-    return () => clearTimeout(stripTimer.current);
-  }, [selectedProject]);
-
-  useEffect(() => () => clearTimeout(closeTimer.current), []);
-
-  useEffect(() => {
-    if (selectedProject || !isReturning.current) return;
-    const t = setTimeout(() => { isReturning.current = false; }, 800);
-    return () => clearTimeout(t);
-  }, [selectedProject]);
-  function beginClose() {
-    if (!selectedProjectRef.current) return;
-    isReturning.current = true;
-    hasHistoryEntry.current = false;
-    setMainVisible(false);
-    setStripMounted(false);
-    setSelectedProject(null);
-    clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setMainVisible(true), EXIT_MS);
-  }
-
-  useEffect(() => {
-    window.addEventListener("popstate", beginClose);
-    return () => window.removeEventListener("popstate", beginClose);
-  }, []);
-
-  function handleClose() {
-    if (hasHistoryEntry.current) {
-      window.history.back();
-    } else {
-      beginClose();
-    }
-  }
+  const [tab, setTab] = useState<TabId>("meh");
+  const reduceMotion = useReducedMotion();
+  const cloudRef = useRef<HTMLDivElement>(null);
 
   return (
-    <ForcedOrientation>
-      <div className="h-full w-full overflow-hidden flex flex-col relative">
-      <AnimatePresence>
-        {showSplash && <PongLoader key="pong-loader" />}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {(stripMounted && selectedProject) && (
-          <ProjectStrip
-            selected={selectedProject}
-            onSelect={setSelectedProject}
-            onClose={handleClose}
-          />
-        )}
-      </AnimatePresence>
-
-
-      <div className="flex-1 min-h-0 flex relative">
-        {!isPhoneLayout && (
-          <AnimatePresence>
-            {!selectedProject && mainVisible && (
-              <motion.div
-                key="left-panel"
-                initial={isReturning.current ? { x: "-100%" } : false}
-                animate={{
-                  x: 0,
-                  opacity: 1,
-                  transition: {
-                    delay: 0,
-                    type: "spring",
-                    stiffness: 340,
-                    damping: 32,
-                  },
-                }}
-                exit={{
-                  opacity: 0,
-                  transition: { duration: 0.15, delay: 0.3 },
-                }}
-                className="shrink-0 h-full w-[27.5%]"
-                onAnimationComplete={() => {
-                  isReturning.current = false;
-                }}
-              >
-                <LeftPanel
-                  isReturning={isReturning.current}
-                  activeTab={activeTab}
-                  onTabChange={setActiveTab}
-                  showNames={showNames}
-                  onShowNamesChange={setShowNames}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        )}
-
-        <AnimatePresence>
-          {!selectedProject && mainVisible && (
-            <motion.div
-              key="main-panel"
-              className="flex-1 min-w-0 h-full"
-              initial={false}
-              animate={{ opacity: 1 }}
-              exit={{
-                opacity: 0,
-                transition: { duration: 0.15, delay: 0.3 },
-              }}
-            >
-              <MainPanel
-                isReturning={isReturning.current}
-                activeTab={activeTab}
-                onProjectSelect={setSelectedProject}
-                showNames={showNames}
-                topOverlay={isPhoneLayout ? <MobileHeader isReturning={isReturning.current} /> : undefined}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <AnimatePresence>
-          {selectedProject && (
-            <motion.div
-              key="project-panels"
-              initial={{ opacity: 1 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: 0.1 } }}
-              className="w-full h-full overflow-hidden"
-            >
-              <AnimatePresence mode="wait">
-                {selectedProject.tags.includes("art") ? (
-                  <motion.div
-                    key="art-view"
-                    className="w-full h-full"
-                    initial={{ x: "100%" }}
-                    animate={{ x: 0, transition: { type: "spring", stiffness: 340, damping: 32, delay: 0.6 } }}
-                    exit={{ x: "-100%", transition: { duration: 0.28, ease: "easeIn" } }}
-                  >
-                    <ProjectMain project={selectedProject} />
-                  </motion.div>
-                ) : isPhoneLayout ? (
-                  <motion.div
-                    key="code-view-mobile"
-                    className="w-full h-full flex flex-col overflow-hidden"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1, transition: { delay: 0.5, duration: 0.25 } }}
-                    exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                  >
-                    <div className="shrink-0 flex items-center justify-center gap-[6px] py-[10px] lg:hidden">
-                      <button
-                        onClick={() => setMobilePane("main")}
-                        className={`uppercase text-[12px] font-inter font-medium tracking-[0.08em] px-[16px] py-[8px] rounded-full transition-colors ${mobilePane === "main" ? "bg-divider/15 text-text-primary" : "text-text-links"}`}
-                      >
-                        Preview
-                      </button>
-                      <button
-                        onClick={() => setMobilePane("aside")}
-                        className={`uppercase text-[12px] font-inter font-medium tracking-[0.08em] px-[16px] py-[8px] rounded-full transition-colors ${mobilePane === "aside" ? "bg-divider/15 text-text-primary" : "text-text-links"}`}
-                      >
-                        Details
-                      </button>
-                    </div>
-                    <div className="flex-1 min-h-0">
-                      {mobilePane === "main" ? (
-                        <ProjectMain project={selectedProject} />
-                      ) : (
-                        <ProjectAside project={selectedProject} />
-                      )}
-                    </div>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="code-view"
-                    className="w-full h-full flex overflow-hidden"
-                    initial="enter"
-                    animate="show"
-                    exit="exit"
-                    variants={{ enter: {}, show: {}, exit: { transition: { duration: 0.28 } } }}
-                  >
-                    <motion.div
-                      className="flex-[3] min-w-0 h-full"
-                      variants={{
-                        enter: { x: "-100%", y: 0 },
-                        show: { x: 0, y: 0, transition: { type: "spring", stiffness: 340, damping: 32, delay: 0.6 } },
-                        exit: { x: "-100%", y: 0, transition: { duration: 0.28, ease: "easeIn" } },
-                      }}
-                    >
-                      <ProjectMain project={selectedProject} />
-                    </motion.div>
-                    <motion.div
-                      className="flex-[2] min-w-0 h-full"
-                      variants={{
-                        enter: { x: "100%", y: 0 },
-                        show: { x: 0, y: 0, transition: { type: "spring", stiffness: 340, damping: 32, delay: 0.6 } },
-                        exit: { x: "100%", y: 0, transition: { duration: 0.28, ease: "easeIn" } },
-                      }}
-                    >
-                      <ProjectAside project={selectedProject} />
-                    </motion.div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {isPhoneLayout && !selectedProject && mainVisible && (
-        <motion.div
-          initial={isReturning.current ? { y: "100%", opacity: 0 } : false}
-          animate={{ y: 0, opacity: 1, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
-          className="shrink-0 relative"
-        >
-          <MobileGifStrip />
-          <MobileTabHeader activeTab={activeTab} onTabChange={setActiveTab} />
-        </motion.div>
-      )}
-      </div>
-    </ForcedOrientation>
+    <main className="h-svh w-full overflow-hidden pb-nav">
+      <section data-tab={tab} className="relative h-full bg-canvas">
+        <Watermark />
+        <img
+          alt="Available for work"
+          src="/landing/available-for-work.png"
+          className="absolute bottom-0 left-0 w-badge"
+        />
+        <img
+          alt="Stack of manga volumes leaning against the edge of the screen"
+          src="/landing/manga-leaning.png"
+          className="absolute bottom-0 right-0 w-books drop-shadow-far"
+        />
+        <div className="absolute bottom-0 left-1/2 w-1/5 -translate-x-1/2 pb-cloud-lift">
+          {THREAD_ITEMS.map((item) => (
+            <HangingItem key={item.id} item={item} anchorRef={cloudRef} />
+          ))}
+          <motion.div
+            ref={cloudRef}
+            className="relative aspect-[528/562] w-full overflow-hidden"
+            animate={reduceMotion ? undefined : CLOUD_FLOAT_ANIMATE}
+          >
+            <img
+              alt="Sahil, meditating on a golden cloud"
+              src="/landing/cloud-portrait.png"
+              className="absolute left-[-3.2%] top-[-6.81%] h-[110.04%] w-[175.48%] max-w-none"
+            />
+          </motion.div>
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-f8 bg-cloud-shadow" />
+        </div>
+      </section>
+      <NavBar active={tab} onChange={setTab} />
+    </main>
   );
 }

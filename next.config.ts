@@ -2,16 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "export",
-  allowedDevOrigins: ["192.168.1.2"],
-  images: {
-    unoptimized: true,
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "picsum.photos",
-      },
-    ],
-  },
+  images: { unoptimized: true },
+  allowedDevOrigins: ["192.168.1.14"],
 };
 
 export default nextConfig;
