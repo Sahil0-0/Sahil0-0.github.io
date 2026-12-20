@@ -5,6 +5,11 @@ export type PlayCategory = "apps" | "games" | "sandbox";
 export type ProjectSection = {
   slug: string;
   title: string;
+  collab?: boolean;
+};
+
+export type ProjectView = {
+  sections: ProjectSection[];
 };
 
 export type Project = {
@@ -14,6 +19,8 @@ export type Project = {
   groups: ProjectGroup[];
   category?: PlayCategory;
   sections?: ProjectSection[];
+  overview?: ProjectView;
+  views?: Partial<Record<ProjectGroup, ProjectView>>;
   year?: string;
 };
 
