@@ -10,5 +10,3 @@ npm run lint
 ```
 
 Pushing to `main` builds and publishes via `.github/workflows/deploy.yml`.
-
-Conventions and constraints live in [CLAUDE.md](CLAUDE.md).

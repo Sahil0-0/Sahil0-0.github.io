@@ -40,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# claude working files (kept in the vault)
+/CLAUDE.md
+/CODEMAP.md
+/PLAN.md
+/DESIGN.md
+/.claude/
