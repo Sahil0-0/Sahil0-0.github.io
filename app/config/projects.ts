@@ -1,306 +1,75 @@
-export type Project = {
-  name: string;
-  image: string;
-  tags: string[];
-  span?: number;
-  year: number;
-  stack: string[];
+export type ProjectGroup = "Dev" | "Design" | "Collabs" | "Play";
+
+export type PlayCategory = "apps" | "games" | "sandbox";
+
+export type ProjectSection = {
+  slug: string;
+  title: string;
+  collab?: boolean;
 };
+
+export type ProjectView = {
+  sections: ProjectSection[];
+};
+
+export type Project = {
+  slug: string;
+  title: string;
+  subtitle?: string;
+  groups: ProjectGroup[];
+  category?: PlayCategory;
+  sections?: ProjectSection[];
+  overview?: ProjectView;
+  views?: Partial<Record<ProjectGroup, ProjectView>>;
+  year?: string;
+};
+
+export const workGroups: ProjectGroup[] = ["Dev", "Design", "Collabs"];
+
+export const playGroup: ProjectGroup = "Play";
+
+export const playCategories: PlayCategory[] = ["apps", "games", "sandbox"];
 
 export const projects: Project[] = [
   {
-    name: "Under 25",
-    image: "/images/dev/under25.png",
-    tags: ["work", "code"],
-    year: 2024,
-    stack: ["Flutter", "Firebase"],
+    slug: "under-25",
+    title: "UNDER25",
+    subtitle: "Chat, KYC and rewards",
+    groups: ["Dev", "Design"],
+    sections: [
+      { slug: "kyc-verification", title: "KYC Verification" },
+      { slug: "rewards", title: "Rewards Section" },
+      { slug: "space-moderation", title: "Space Moderation" },
+      { slug: "content-moderation", title: "Content Moderation" },
+      { slug: "global-search", title: "Global Search" },
+      { slug: "chat-package", title: "Chat Package" },
+    ],
   },
   {
-    name: "Bruised Passports",
-    image: "/images/dev/bp.png",
-    tags: ["work", "code"],
-    span: 2,
-    year: 2024,
-    stack: ["Next.js", "React", "Tailwind CSS"],
+    slug: "bruised-passports",
+    title: "Bruised Passports",
+    subtitle: "Curated experiences",
+    groups: ["Dev", "Design"],
+    sections: [{ slug: "curated-experiences", title: "Curated Experiences" }],
   },
-  {
-    name: "Chronos",
-    image: "/images/dev/chronos.png",
-    tags: ["projects", "work", "code"],
-
-    year: 2023,
-    stack: ["React Native", "TypeScript"],
-  },
-  {
-    name: "Balcony",
-    image: "/images/arts/balcony.jpeg",
-    tags: ["art", "design"],
-    year: 2023,
-    stack: ["Watercolor"],
-  },
-  {
-    name: "Loser",
-    image: "/images/arts/loser.jpeg",
-    tags: ["art", "design"],
-    year: 2023,
-    stack: ["Pencil"],
-  },
-  {
-    name: "Smokes",
-    image: "/images/arts/smokes.jpeg",
-    tags: ["art", "design"],
-    year: 2022,
-    stack: ["Charcoal"],
-  },
-  {
-    name: "Zephyr",
-    image: "/images/dev/zephyr.png",
-    tags: ["projects", "code"],
-    year: 2024,
-    span:2,
-    stack: ["Vue", "Node.js"],
-  },
-  {
-    name: "Neon Nights",
-    image: "/images/arts/neon-nights.jpeg",
-    tags: ["art", "design"],
-    span: 2,
-    year: 2024,
-    stack: ["Digital", "Procreate"],
-  },
-  {
-    name: "Inkwell",
-    image: "/images/dev/inkwell.png",
-    tags: ["projects", "code"],
-    year: 2023,
-    span:2,
-    stack: ["Swift", "SwiftUI"],
-  },
-  {
-    name: "Solstice",
-    image: "/images/arts/solstice.jpeg",
-    tags: ["art", "design"],
-    year: 2023,
-    stack: ["Watercolor"],
-  },
-  {
-    name: "Quark",
-    image: "/images/dev/quark.png",
-    tags: ["projects", "code"],
-    year: 2023,
-    stack: ["Python", "Django"],
-  },
-  {
-    name: "Blueprint",
-    image: "/images/arts/blueprint.jpeg",
-    tags: ["art", "design"],
-    span: 2,
-    year: 2022,
-    stack: ["Ink", "Pen"],
-  },
-  {
-    name: "Mosaic",
-    image: "/images/dev/mosaic.png",
-    tags: ["work", "code"],
-    year: 2024,
-    stack: ["React", "Next.js"],
-  },
-  {
-    name: "Fluid",
-    image: "/images/arts/fluid.jpeg",
-    tags: ["art", "design"],
-    year: 2022,
-    stack: ["Acrylic"],
-  },
-  {
-    name: "Drift",
-    image: "/images/dev/drift.png",
-    tags: ["projects", "code"],
-    year: 2025,
-    stack: ["Flutter", "Dart"],
-  },
-  {
-    name: "Grunge",
-    image: "/images/arts/grunge.jpeg",
-    tags: ["art", "design"],
-    year: 2022,
-    stack: ["Mixed Media"],
-  },
-  {
-    name: "Parallax",
-    image: "/images/dev/parallax.png",
-    tags: ["work", "code"],
-    span: 2,
-    year: 2025,
-    stack: ["React", "Three.js"],
-  },
-  {
-    name: "Mirage",
-    image: "/images/arts/mirage.jpeg",
-    tags: ["art", "design"],
-    year: 2023,
-    stack: ["Oil Pastel"],
-  },
-  {
-    name: "Orbit",
-    image: "/images/dev/orbit.png",
-    tags: ["projects", "code"],
-    year: 2025,
-    stack: ["Kotlin", "Jetpack Compose"],
-  },
-  {
-    name: "Ash",
-    image: "/images/arts/ash.jpeg",
-    tags: ["art", "design"],
-    span: 2,
-    year: 2024,
-    stack: ["Charcoal"],
-  },
-  {
-    name: "Vessel",
-    image: "/images/dev/vessel.png",
-    tags: ["work", "code"],
-    year: 2025,
-    stack: ["Next.js", "TypeScript"],
-  },
-  {
-    name: "Glitch",
-    image: "/images/arts/glitch.jpeg",
-    tags: ["art", "design"],
-    year: 2022,
-    stack: ["Digital", "Procreate"],
-  },
-  {
-    name: "Strata",
-    image: "/images/dev/strata.png",
-    tags: ["projects", "code"],
-    year: 2023,
-    stack: ["Go", "PostgreSQL"],
-  },
-  {
-    name: "Dusk",
-    image: "/images/arts/dusk.jpeg",
-    tags: ["art", "design"],
-    year: 2024,
-    stack: ["Watercolor"],
-  },
-  {
-    name: "Cipher",
-    image: "/images/dev/cipher.png",
-    tags: ["work", "code"],
-    span: 2,
-    year: 2025,
-    stack: ["Rust", "WebAssembly"],
-  },
-  {
-    name: "Rust",
-    image: "/images/arts/rust.jpeg",
-    tags: ["art", "design"],
-    year: 2022,
-    stack: ["Acrylic"],
-  },
-  {
-    name: "Beacon",
-    image: "/images/dev/beacon.png",
-    tags: ["projects", "code"],
-    year: 2024,
-    span:2,
-    stack: ["React", "Node.js"],
-  },
-  {
-    name: "Hollow",
-    image: "/images/arts/hollow.jpeg",
-    tags: ["art", "design"],
-    year: 2023,
-    stack: ["Pencil"],
-  },
-  {
-    name: "Tempo",
-    image: "/images/dev/tempo.png",
-    tags: ["work", "code"],
-    year: 2025,
-    stack: ["Flutter", "Firebase"],
-  },
+  { slug: "bluestone", title: "BlueStone", groups: ["Dev", "Design"] },
+  { slug: "vikasana", title: "Vikasana", groups: ["Design"] },
+  { slug: "cfe", title: "CFE", groups: ["Design"] },
+  { slug: "viral-fission-redbull-ferrari", title: "VF x RedBull x Ferrari", groups: ["Collabs"] },
+  { slug: "under-25-netflix", title: "Under25 x Netflix", groups: ["Collabs"] },
+  { slug: "under-25-jio", title: "Under25 x JIO", groups: ["Collabs"] },
+  { slug: "under-25-google", title: "Under25 x Google", groups: ["Collabs"] },
+  { slug: "chronos", title: "Chronos", groups: ["Play"], category: "apps" },
+  { slug: "weather-widget", title: "Weather Widget", subtitle: "Home screen widget", groups: ["Play"], category: "apps" },
+  { slug: "finance-tracker", title: "Finance Tracker", groups: ["Play"], category: "apps" },
+  { slug: "near-liquor", title: "Near Liquor", groups: ["Play"], category: "apps" },
+  { slug: "ascii-image-generator", title: "ASCII Image Generator", groups: ["Play"], category: "apps" },
+  { slug: "timeline", title: "Timeline", groups: ["Play"], category: "apps" },
+  { slug: "sen", title: "SEN", groups: ["Play"], category: "apps" },
+  { slug: "rip-tide", title: "Rip Tide", subtitle: "Pixel-art hoverboard game", groups: ["Play"], category: "games" },
+  { slug: "elementals", title: "Elementals", groups: ["Play"], category: "games" },
+  { slug: "samurai-fight", title: "Samurai Fight", groups: ["Play"], category: "games" },
+  { slug: "bye-bye-mod", title: "Bye - Bye Mod", groups: ["Play"], category: "sandbox" },
+  { slug: "particles", title: "Particles", groups: ["Play"], category: "sandbox" },
+  { slug: "search-ui", title: "Search UI", groups: ["Play"], category: "sandbox" },
 ];
-
-export function getUnique(...tags: string[]) {
-  const seen = new Set<string>();
-  return projects.filter((p) => {
-    if (!tags.every((t) => p.tags.includes(t))) return false;
-    if (seen.has(p.image)) return false;
-    seen.add(p.image);
-    return true;
-  });
-}
-
-const TRACK_SIZE = 4;
-function mulberry32(seed: number) {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function shuffle<T>(items: T[], rand: () => number): T[] {
-  const out = items.slice();
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
- 
-function tightRowShapes(wideCount: number, squareCount: number, fullRows: number, remainderUnits: number) {
-  const shapes: Array<{ pairs: number; mixed: number; squares: number }> = [];
-  for (let pairs = 0; pairs * 2 <= wideCount; pairs++) {
-    for (let mixed = 0; mixed <= wideCount - pairs * 2; mixed++) {
-      const squares = fullRows - pairs - mixed;
-      if (squares < 0) continue;
-      const squaresUsed = mixed * 2 + squares * TRACK_SIZE;
-      if (squaresUsed > squareCount) continue;
-      const wideLeft = wideCount - pairs * 2 - mixed;
-      const squareLeft = squareCount - squaresUsed;
-      if (wideLeft > 1) continue;
-      if (wideLeft * 2 + squareLeft !== remainderUnits) continue;
-      shapes.push({ pairs, mixed, squares });
-    }
-  }
-  return shapes;
-}
-
-export function packBySpan<T extends { span?: number }>(items: T[], seed = 0): T[] {
-  const rand = mulberry32(seed);
-  const wide = shuffle(items.filter((p) => (p.span ?? 1) === 2), rand);
-  const square = shuffle(items.filter((p) => (p.span ?? 1) === 1), rand);
-
-  const totalUnits = wide.length * 2 + square.length;
-  if (totalUnits === 0) return [];
-
-  const fullRows = Math.floor(totalUnits / TRACK_SIZE);
-  const remainderUnits = totalUnits % TRACK_SIZE;
-  const shapes = tightRowShapes(wide.length, square.length, fullRows, remainderUnits);
-  if (!shapes.length) return [...wide, ...square];
-  const { pairs, mixed } = shapes[Math.floor(rand() * shapes.length)];
-
-  const rows: T[][] = [];
-  let w = 0;
-  let s = 0;
-  for (let i = 0; i < pairs; i++) rows.push([wide[w++], wide[w++]]);
-  for (let i = 0; i < mixed; i++) {
-    rows.push(shuffle([wide[w++], square[s++], square[s++]], rand));
-  }
-  while (s + TRACK_SIZE - 1 < square.length) {
-    rows.push(square.slice(s, s + TRACK_SIZE));
-    s += TRACK_SIZE;
-  }
-
-  const remainder = [...wide.slice(w), ...square.slice(s)];
-  const ordered = shuffle(rows, rand);
-  if (remainder.length) ordered.push(shuffle(remainder, rand));
-
-  return ordered.flat();
-}

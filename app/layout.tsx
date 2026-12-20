@@ -1,52 +1,49 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Inter } from "next/font/google";
+import { NavStateProvider } from "@/app/components/NavStateProvider";
+import { MotionProvider } from "@/app/components/MotionProvider";
+import { Sidebar } from "@/app/components/Sidebar";
+import { TopBar } from "@/app/components/TopBar";
+import { Renovation } from "@/app/components/Renovation";
+import { site } from "@/app/config/site";
 import "./globals.css";
 
-const urbanist = localFont({
-  src: "../public/fonts/Urbanist/Urbanist-VariableFont_wght.ttf",
-  variable: "--nf-urbanist",
-  weight: "100 900",
-});
-
-const inter = localFont({
-  src: "../public/fonts/Inter/Inter-VariableFont.ttf",
-  variable: "--nf-inter",
-  weight: "100 900",
-});
-
-const manrope = localFont({
-  src: "../public/fonts/Manrope/Manrope-VariableFont_wght.ttf",
-  variable: "--nf-manrope",
-  weight: "200 800",
-});
-
-const googleSansFlex = localFont({
-  src: "../public/fonts/Google_Sans_Flex/GoogleSansFlex-VariableFont.ttf",
-  variable: "--nf-google-sans-flex",
-  weight: "100 900",
+const inter = Inter({
+  subsets: ["latin"],
+  axes: ["opsz"],
+  variable: "--font-inter",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "codedbysahil",
-  description: "Design engineer — mobile, web, and product.",
-  icons: {
-    icon: "/images/favIcon.jpeg",
-  },
+  title: site.wordmark,
+  description: `${site.name}, ${site.role}.`,
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${urbanist.variable} ${inter.variable} ${manrope.variable} ${googleSansFlex.variable} h-full antialiased`}
-      suppressHydrationWarning
-    >
-      <body className="h-full bg-background text-text-primary">
-        {children}
+    <html lang="en" className={`${inter.variable} overscroll-none [scrollbar-width:none] antialiased`}>
+      <body className="bg-canvas font-sans text-base text-emphasis">
+        <Renovation />
+        <div className="hidden lg:contents">
+          <a
+            href="#content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-20 focus:rounded-tile focus:bg-wash focus:px-3 focus:py-2 focus:text-ink"
+          >
+            Skip to content
+          </a>
+          <MotionProvider>
+            <NavStateProvider>
+              <Sidebar />
+              <TopBar />
+              <main id="content" className="px-gutter pt-8 pb-16 lg:ml-sidebar lg:px-gutter-lg lg:pt-10">
+                {children}
+              </main>
+            </NavStateProvider>
+          </MotionProvider>
+        </div>
       </body>
     </html>
   );
