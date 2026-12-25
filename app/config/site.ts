@@ -13,6 +13,7 @@ export type NavLink = {
   icon?: IconName;
   mark?: string;
   more?: boolean;
+  owned?: string[];
 };
 
 export type NavFilter = {
@@ -20,6 +21,7 @@ export type NavFilter = {
   options: string[];
   marks?: Record<string, string>;
   stacked?: boolean;
+  apart?: string;
 };
 
 export type NavGroup = {
@@ -67,12 +69,41 @@ export const site = {
     send: "Send link to my desktop",
     sent: "Link ready, see you there",
   },
-  workLabel: "Selected work",
+  workLabel: "All projects",
+  work: {
+    docs: "Docs",
+    canvas: "Canvas",
+    view: "View",
+    role: "Role",
+    summary: "Summary",
+    minutes: "min read",
+    read: "Read the full documentation",
+    open: "Read the documentation",
+    contents: "Contents",
+    overview: "Overview",
+    parts: "Sections",
+    next: "Next",
+    outline: "Only the outline is written down so far.",
+    empty: "No notes for this one yet.",
+    blank: "Your screen goes here",
+    notes: "Notes go here.",
+    zoom: "Zoom",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    fit: "Fit everything",
+    gallery: "Art gallery",
+    more: "View more",
+  },
   nav: {
     work: "Work",
+    workPath: "/work",
+    artPath: "/art",
+    aboutPath: "/about",
+    about: "About",
+    art: "Art",
+    back: "Back to the pole",
     play: "All Play, No Work",
     collabMark: "x",
-    seeAll: "See all projects",
     all: "All",
     filter: "Filter",
     current: "has the page you are viewing",
@@ -83,17 +114,16 @@ export const site = {
     },
   },
   pages: [
-    { label: "About", href: "/about", slug: "about" },
-    { label: "CV", href: "#" },
-    { label: "Say Hi !!", href: "#", greeting: true },
+    { label: "Art", href: "/art", slug: "art" },
   ] satisfies NavLink[],
+  cv: { label: "Download CV", href: "/Sahil-Singh-CV.pdf", file: "Sahil-Singh-CV.pdf" },
   contact: {
     label: "Contact",
     links: [
       { label: email, href: `mailto:${email}`, external: true, icon: "mail" },
       { label: "GitHub", href: "https://github.com/Sahil0-0", external: true, icon: "github" },
-      { label: "LinkedIn", href: "#", external: true, icon: "linkedin" },
-      { label: "X", href: "#", external: true, icon: "x" },
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/codedbysahil", external: true, icon: "linkedin" },
+      { label: "X", href: "https://x.com/codedbySahil", external: true, icon: "x" },
     ],
   } satisfies NavGroup,
 };

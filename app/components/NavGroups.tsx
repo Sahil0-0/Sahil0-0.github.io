@@ -38,7 +38,7 @@ export function NavGroups({ sections, groupClass, reveal = false, stagger = fals
       style={stagger ? ({ "--order": index + 1 } as React.CSSProperties) : undefined}
     >
       {reveal ? (
-        <Reveal from="left" at={nav.at} order={index + 2}>
+        <Reveal from="side" at={nav.at} order={index + 2}>
           <SectionBody groups={groups} />
         </Reveal>
       ) : (

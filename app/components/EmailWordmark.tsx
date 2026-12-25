@@ -1,6 +1,6 @@
 "use client";
 
-import { animate, frame, motion, useMotionValue, useReducedMotion, useTransform, type Transition } from "motion/react";
+import { animate, frame, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type Transition } from "motion/react";
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -115,6 +115,7 @@ export function EmailWordmark() {
   const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const stopDissolve = useRef<() => void>(undefined);
+  const homeRef = useRef<HTMLDivElement>(null);
   const linkRef = useRef<HTMLAnchorElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const paperRef = useRef<HTMLDivElement>(null);
@@ -126,6 +127,18 @@ export function EmailWordmark() {
   const y = useMotionValue(0);
   const tilt = useMotionValue(0);
   const shown = useMotionValue(1);
+  const slide = useMotionValue(0);
+  const aside = phase !== "idle" && phase !== "consumed";
+
+  useMotionValueEvent(slide, "change", (value) => {
+    if (stageRef.current) stageRef.current.style.translate = `${value}px`;
+  });
+
+  useEffect(() => {
+    const target = aside ? (-coupon.width / 2) * unit : 0;
+    const controls = animate(slide, target, reduce ? { duration: 0, delay: aside ? 0 : projectNav.fade } : hingeMotion);
+    return () => controls.stop();
+  }, [aside, unit, reduce, slide]);
 
   const setPhase = (next: Phase) => {
     phaseRef.current = next;
@@ -143,10 +156,10 @@ export function EmailWordmark() {
   const contact = () => presence.current.coupon || presence.current.couponFocus;
 
   const measure = () => {
-    const link = linkRef.current;
+    const home = homeRef.current;
     const stage = stageRef.current;
-    if (!link || !stage) return;
-    const rect = link.getBoundingClientRect();
+    if (!home || !stage) return;
+    const rect = home.getBoundingClientRect();
     stage.style.left = `${rect.right}px`;
     stage.style.top = `${rect.top + (rect.height - coupon.height * readUnit()) / 2}px`;
   };
@@ -258,7 +271,7 @@ export function EmailWordmark() {
         font: `${text.fontWeight} ${coupon.label.size}px ${text.fontFamily}`,
       },
       {
-        left: parseFloat(stage.style.left),
+        left: parseFloat(stage.style.left) + slide.get(),
         top: parseFloat(stage.style.top),
         x: x.get(),
         y: y.get(),
@@ -449,41 +462,43 @@ export function EmailWordmark() {
   const grab = phase === "dragging" ? "cursor-grabbing" : copyable.includes(phase) ? "cursor-grab" : "";
 
   return (
-    <div className="relative inline-flex">
-      <Link
-        ref={linkRef}
-        href="/"
-        aria-label={`${site.wordmark}, home`}
-        onPointerEnter={(event) => event.pointerType !== "touch" && track("link", true)}
-        onPointerLeave={(event) => event.pointerType !== "touch" && track("link", false)}
-        onFocus={(event) => track("linkFocus", event.currentTarget.matches(":focus-visible"))}
-        onBlur={() => track("linkFocus", false)}
-        onClick={(event) => {
-          if (window.location.pathname !== "/") return;
-          event.preventDefault();
-          if (window.location.hash) window.history.pushState(null, "", "/");
-          window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-        }}
-        className="group relative z-10 inline-flex h-12 items-center rounded-ticket bg-ink px-3 text-lead font-semibold tracking-tight whitespace-nowrap text-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-      >
-        <motion.span
-          className="block origin-left transition-[scale] duration-(--duration-spring) ease-spring motion-safe:group-active:scale-95 motion-safe:group-active:duration-(--duration-press)"
-          initial={false}
-          animate={stacked ? { scale: ticket.scale, y: ticket.lift * unit } : { scale: 1, y: 0 }}
-          transition={stackMotion}
+    <div ref={homeRef} className="relative inline-flex">
+      <motion.div className="relative z-10 inline-flex" style={{ x: slide }}>
+        <Link
+          ref={linkRef}
+          href={site.nav.aboutPath}
+          aria-label={`${site.wordmark}, ${site.nav.about}`}
+          onPointerEnter={(event) => event.pointerType !== "touch" && track("link", true)}
+          onPointerLeave={(event) => event.pointerType !== "touch" && track("link", false)}
+          onFocus={(event) => track("linkFocus", event.currentTarget.matches(":focus-visible"))}
+          onBlur={() => track("linkFocus", false)}
+          onClick={(event) => {
+            if (window.location.pathname.replace(/\/$/, "") !== site.nav.aboutPath) return;
+            event.preventDefault();
+            if (window.location.hash) window.history.pushState(null, "", window.location.pathname);
+            window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+          }}
+          className="group relative inline-flex h-12 items-center rounded-ticket bg-ink px-3 text-lead font-semibold tracking-tight whitespace-nowrap text-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
-          {user}
-        </motion.span>
-        <motion.span
-          aria-hidden
-          className="absolute top-1/2 left-3 mt-1 origin-left text-xs font-medium tracking-normal text-canvas/60 transition-[scale] duration-(--duration-spring) ease-spring motion-safe:group-active:scale-95 motion-safe:group-active:duration-(--duration-press)"
-          initial={false}
-          animate={stacked ? { opacity: 1, y: 0 } : { opacity: 0, y: ticket.domainFrom * unit }}
-          transition={{ y: stackMotion, opacity: navMotion.fade }}
-        >
-          {domain}
-        </motion.span>
-      </Link>
+          <motion.span
+            className="block origin-left transition-[scale] duration-(--duration-spring) ease-spring motion-safe:group-active:scale-95 motion-safe:group-active:duration-(--duration-press)"
+            initial={false}
+            animate={stacked ? { scale: ticket.scale, y: ticket.lift * unit } : { scale: 1, y: 0 }}
+            transition={stackMotion}
+          >
+            {user}
+          </motion.span>
+          <motion.span
+            aria-hidden
+            className="absolute top-1/2 left-3 mt-1 origin-left text-xs font-medium tracking-normal text-canvas/60 transition-[scale] duration-(--duration-spring) ease-spring motion-safe:group-active:scale-95 motion-safe:group-active:duration-(--duration-press)"
+            initial={false}
+            animate={stacked ? { opacity: 1, y: 0 } : { opacity: 0, y: ticket.domainFrom * unit }}
+            transition={{ y: stackMotion, opacity: navMotion.fade }}
+          >
+            {domain}
+          </motion.span>
+        </Link>
+      </motion.div>
       <button
         type="button"
         aria-label={`Copy email ${site.email}`}
@@ -508,7 +523,7 @@ export function EmailWordmark() {
             <div
               ref={stageRef}
               aria-hidden
-              className="pointer-events-none fixed z-40 origin-top-left [clip-path:inset(-80px_-240px_-80px_0)]"
+              className="pointer-events-none fixed z-40 origin-top-left max-lg:hidden [clip-path:inset(-80px_-240px_-80px_0)]"
               style={{ width: coupon.width, height: coupon.height, scale: unit }}
             >
               <motion.div

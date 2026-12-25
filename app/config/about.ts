@@ -44,6 +44,14 @@ export type Pick = {
   poster?: string;
 };
 
+export type InfoTarget = { text: string; href: string };
+
+export type InfoPart = string | InfoTarget;
+
+export type CraftName = "code" | "design" | "art";
+
+export type LinePart = string | { craft: CraftName };
+
 export type TangentTab = "mixtape" | "books" | "shows" | "games";
 
 export const about = {
@@ -58,17 +66,41 @@ export const about = {
       { src: "/about/selfie.jpg", alt: "Sahil in glasses and a black hoodie at home", ratio: "square", frost: ["bl"] },
     ] satisfies Photo[],
   },
+  panel: {
+    heading: "I'm Sahil. I design & build products.",
+    line: ["I work in ", { craft: "code" }, ", ", { craft: "design" }, " and ", { craft: "art" }, "."] satisfies LinePart[],
+    label: "About",
+    craftLabel: "What I do",
+    crafts: [
+      { text: "Dev", href: "/work#dev", items: ["Flutter", "React", "Three.js", "WebGL", "Swift", "Kotlin", "Rust", "GoLang"] },
+      { text: "Design", href: "/work#design", items: ["Micro-interactions", "Motions", "Figma", "Illustrator", "Blender"] },
+      { text: "Art", href: "/art", items: ["Character art", "Sketches", "Stickers"] },
+    ] satisfies (InfoTarget & { items: string[] })[],
+  },
   info: {
     label: "Info",
     photos: [
-      { src: "/about/setup.jpg", alt: "A laptop and monitor running a game in a dark room", ratio: "landscape", caption: "Caption for this photo", frost: ["tl"] },
+      { src: "/about/setup.jpg", alt: "A laptop and monitor running a game in a dark room", ratio: "landscape", caption: "“night and day”", frost: ["tl"] },
       { src: "/about/mirror.jpg", alt: "Sahil taking a selfie in a round red mirror", ratio: "tall", frost: ["tr", "br"] },
     ] satisfies Photo[],
     paragraphs: [
-      "A short line on who I am and where I am right now. Placeholder until the real bio is in.",
-      "How I got into building things, what pulled me from one discipline to the next, and why I keep all of them. Placeholder.",
-      "What I care about when I make something today, and the kind of work I want to do next. Placeholder.",
-    ],
+      ["I'm a developer, designer, and occasional artist based in Bengaluru. I primarily build mobile apps with Flutter."],
+      [
+        "Currently, I build mobile experiences at ",
+        { text: "BlueStone", href: "/work#bluestone" },
+        ". Outside of work, I spend time tinkering with this website and making ",
+        { text: "games", href: "/work#rip-tide" },
+        ".",
+      ],
+      [
+        "Previously, I worked with ",
+        { text: "Under25", href: "/work#under-25" },
+        " ,and ",
+        { text: "Bruised Passports", href: "/work#bruised-passports" },
+        ".",
+      ],
+      ["I'm looking to explore native development, full-stack engineering, and make more games along the way."],
+    ] satisfies InfoPart[][],
   },
   experience: {
     label: "Experience",

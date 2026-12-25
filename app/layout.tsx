@@ -2,15 +2,22 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { NavStateProvider } from "@/app/components/NavStateProvider";
 import { MotionProvider } from "@/app/components/MotionProvider";
-import { Sidebar } from "@/app/components/Sidebar";
-import { TopBar } from "@/app/components/TopBar";
+import { PageTransition } from "@/app/components/PageTransition";
+import { PortfolioChrome } from "@/app/components/PortfolioChrome";
+import { SwarmContent } from "@/app/components/SwarmContent";
+import { HomeHero } from "@/app/components/HomeHero";
 import { Renovation } from "@/app/components/Renovation";
+import { SelectionHandles } from "@/app/components/SelectionHandles";
+import { WorkDisk } from "@/app/components/WorkDisk";
 import { site } from "@/app/config/site";
 import "./globals.css";
+import "./signature.css";
+import "./work.css";
 
 const inter = Inter({
   subsets: ["latin"],
   axes: ["opsz"],
+  style: ["normal", "italic"],
   variable: "--font-inter",
   display: "swap",
 });
@@ -26,20 +33,17 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} overscroll-none [scrollbar-width:none] antialiased`}>
       <body className="bg-canvas font-sans text-base text-emphasis">
+        <HomeHero />
         <Renovation />
+        <SelectionHandles />
         <div className="hidden lg:contents">
-          <a
-            href="#content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-20 focus:rounded-tile focus:bg-wash focus:px-3 focus:py-2 focus:text-ink"
-          >
-            Skip to content
-          </a>
           <MotionProvider>
             <NavStateProvider>
-              <Sidebar />
-              <TopBar />
-              <main id="content" className="px-gutter pt-8 pb-16 lg:ml-sidebar lg:px-gutter-lg lg:pt-10">
-                {children}
+              <WorkDisk />
+              <PortfolioChrome />
+              <PageTransition />
+              <main id="content" className="page-chrome empty:hidden px-gutter pt-8 pb-16 lg:mr-sidebar lg:px-gutter-lg lg:pt-10">
+                <SwarmContent>{children}</SwarmContent>
               </main>
             </NavStateProvider>
           </MotionProvider>

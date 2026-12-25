@@ -1,0 +1,9 @@
+{
+  "name": "spotify-signal",
+  "main": "index.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": { "SITE_ORIGINS": "https://sahil0-0.github.io,http://localhost:3000" },
+  "kv_namespaces": [{ "binding": "TOKENS" }]
+}

@@ -9,11 +9,11 @@ export function ProjectCard({ project }: { project: Project }) {
 
   return (
     <a
-      id={project.slug}
       href={`#${project.slug}`}
       data-linked={hovered === project.slug || undefined}
       onPointerEnter={(event) => event.pointerType === "mouse" && hover(project.slug)}
       onPointerLeave={release}
+      onClick={() => hover(null)}
       className="group block rounded-tile transition-transform duration-(--duration-spring) ease-spring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-safe:active:scale-95 motion-safe:active:duration-(--duration-press)"
     >
       <div className="aspect-4/3 overflow-hidden rounded-tile shadow-tile transition-shadow duration-(--duration-base) ease-entry group-data-linked:shadow-tile-hover">

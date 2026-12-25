@@ -11,6 +11,7 @@
   --color-wash: #f0f0f0;
   --color-tile: #f0f0f0;
   --color-link: #002fff;
+  --color-ios: #007aff;
   --color-arrow: #fc741e;
   --color-chip: #e8e8e8;
   --color-chip-hover: #dcdcdc;
@@ -23,6 +24,7 @@
   --color-pass-rim: #cfcfcb;
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-ios: -apple-system, BlinkMacSystemFont, var(--font-inter), system-ui, sans-serif;
 
   --text-intro: clamp(1.25rem, 1rem + 0.6vw, 1.625rem);
   --text-intro--line-height: 1.18;
@@ -36,6 +38,14 @@
   --text-section--line-height: 2.25rem;
   --text-lead: 1.25rem;
   --text-lead--line-height: 1.75rem;
+  --text-doc: 2.5rem;
+  --text-doc--line-height: 3rem;
+  --text-doc--letter-spacing: -0.03em;
+  --text-part: 1.375rem;
+  --text-part--line-height: 1.875rem;
+  --text-part--letter-spacing: -0.015em;
+  --text-read: 1.125rem;
+  --text-read--line-height: 1.75rem;
   --text-card: 1rem;
   --text-card--line-height: 1.5rem;
   --text-base: 0.875rem;
@@ -52,14 +62,17 @@
 
   --leading-chip: 1.23;
 
-  --spacing-sidebar: 15.4375rem;
-  --spacing-sidebar-inset: 1.5625rem;
+  --spacing-sidebar: 20vw;
+  --spacing-sidebar-inset: clamp(1.25rem, 2.3vw, 3rem);
   --spacing-gutter: 5vw;
   --spacing-gutter-lg: 3.5vw;
   --spacing-column: 1.25vw;
   --spacing-row: 1.75vw;
   --spacing-bar: 3.5rem;
+  --spacing-disk: 9.75rem;
   --spacing-about: 64rem;
+  --spacing-panel: min(38rem, 52vw);
+  --spacing-runway: 20rem;
   --spacing-disc: 22rem;
   --spacing-poster: 12rem;
   --spacing-pass: 17rem;
@@ -76,6 +89,7 @@
   --aspect-pass: 1 / 2.15;
 
   --drop-shadow-pass: 0 1.5rem 2rem rgb(0 0 0 / 0.14);
+  --drop-shadow-disk: -3px 9px 7px rgb(40 20 45 / 0.2);
 
   --shadow-tile: 0 12px 40px -16px rgb(0 0 0 / 0.08);
   --shadow-tile-hover: 0 16px 48px -16px rgb(0 0 0 / 0.16);
@@ -102,16 +116,27 @@
   }
 }
 
+@theme static {
+  --spacing-page: 63rem;
+  --duration-entry: 600ms;
+  --duration-step: 60ms;
+}
+
 @layer base {
   html {
     @variant lg {
       font-size: clamp(0.9375rem, 100vw / 102.875, 1.125rem);
     }
+
+    @media (width > 108rem) {
+      --spacing-sidebar: 15vw;
+      --spacing-sidebar-inset: clamp(1.25rem, 1.725vw, 3rem);
+    }
   }
 }
 
 ::selection {
-  background-color: color-mix(in srgb, var(--color-active) 15%, transparent);
+  background-color: color-mix(in srgb, var(--color-ios) 20%, transparent);
 }
 
 @keyframes focus-in {
