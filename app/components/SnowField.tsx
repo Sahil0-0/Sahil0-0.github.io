@@ -134,13 +134,17 @@ export function SnowField() {
     const desktop = window.matchMedia("(min-width: 64rem)");
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
+    let size = "";
+    let seen = true;
 
     const build = () => {
       cancelAnimationFrame(frame);
       if (desktop.matches) return;
-      const s = Math.max(2, Math.round(window.innerWidth / 140));
-      const W = Math.ceil(window.innerWidth / s);
-      const H = Math.ceil(window.innerHeight / s);
+      const { clientWidth, clientHeight } = canvas.parentElement ?? document.documentElement;
+      size = `${clientWidth}x${clientHeight}`;
+      const s = Math.max(2, Math.round(clientWidth / 140));
+      const W = Math.ceil(clientWidth / s);
+      const H = Math.ceil(clientHeight / s);
       canvas.width = W;
       canvas.height = H;
       canvas.style.width = `${W * s}px`;
@@ -258,19 +262,29 @@ export function SnowField() {
       }
       for (let i = 0; i < 30; i++) step(i * 120, 0.12);
       const loop = (now: number) => {
-        step(now, Math.min(0.05, (now - last) / 1000));
+        if (seen) step(now, Math.min(0.05, (now - last) / 1000));
         last = now;
         frame = requestAnimationFrame(loop);
       };
       frame = requestAnimationFrame(loop);
     };
 
+    const refit = () => {
+      const { clientWidth, clientHeight } = canvas.parentElement ?? document.documentElement;
+      if (size !== `${clientWidth}x${clientHeight}`) build();
+    };
+    const watcher = new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+    });
+
     build();
-    window.addEventListener("resize", build);
+    watcher.observe(canvas);
+    window.addEventListener("resize", refit);
     desktop.addEventListener("change", build);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", build);
+      watcher.disconnect();
+      window.removeEventListener("resize", refit);
       desktop.removeEventListener("change", build);
     };
   }, []);

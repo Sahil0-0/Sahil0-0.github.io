@@ -36,6 +36,16 @@ export const typewriter = {
   gap: 0.35,
 };
 
+export const craft = {
+  after: 0.9,
+  step: 0.4,
+  ease: [0.6, 0.02, 0.12, 1],
+  quick: { duration: 0.36, ease: ease.out },
+  release: 0.11,
+  hold: 1.4,
+  resume: 0.25,
+} as const;
+
 export const typing = {
   reveal: 18,
   collapse: 8,
@@ -44,7 +54,44 @@ export const typing = {
 export const nav = {
   at: 0.05,
   release: 0.12,
-  shift: -8,
+  shift: 8,
+};
+
+export const diskFlight = {
+  pull: 0.3,
+  fly: [0.22, 1.25],
+  sink: [0.34, 1.05],
+  page: 0.95,
+  end: 1.6,
+  back: 1.25,
+  leave: 0.15,
+  spin: 0.45,
+  drop: 13,
+};
+
+export const diskSpot = {
+  y: 4.75,
+  unit: 3.05,
+  size: 6.7,
+};
+
+export const showcase = {
+  curve: { radius: 1.45, depth: 0.9875, center: 0.3086, bend: 0.878 },
+  slices: 48,
+  gap: 20,
+  corner: 24,
+  enter: 1.53,
+  wait: 0.13,
+  stagger: 0.08,
+  steps: 3,
+  glide: 0.195,
+  rest: 15,
+  window: 0.1,
+  click: 5,
+  fade: 0.3,
+  clip: { top: 12.5, bottom: 10 },
+  name: { height: 640, size: 56, inset: 64 },
+  lean: { reach: 18, pace: 1400, lag: [0.09, 0.17] },
 };
 
 export const projectNav = {
@@ -145,4 +192,35 @@ export const drawVariants: Variants = {
 export const emphasisColor = {
   from: "var(--color-body)",
   to: "var(--color-chip-ink)",
+};
+
+export const swarm = {
+  agents: 8,
+  cover: 0.22,
+  boot: 1,
+  fade: 0.4,
+  fallback: 10,
+  settle: 2,
+  budget: 2.6,
+  enter: 0.45,
+  exit: 0.4,
+  think: { first: [0.35, 0.6], next: [0.12, 0.3] },
+  travel: { min: 0.16, max: 0.38, speed: 2000 },
+  build: { min: 0.2, max: 0.5, speed: 1500 },
+  maxTargets: 34,
+  maxFrames: 16,
+  snap: 4,
+  pad: 4,
+  frames: 0.45,
+  born: 0.05,
+  bornMax: 0.6,
+  feather: 14,
+  press: 0.1,
+  pressTime: 0.16,
+  tag: 9,
+  handle: 6,
+  minSize: 6,
+  cursor: 13,
+  label: 10,
+  tones: ["--color-ink", "--color-emphasis", "--color-body"],
 };

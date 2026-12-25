@@ -1,4 +1,5 @@
 import { AboutSection } from "@/app/components/AboutSection";
+import { InfoText } from "@/app/components/InfoLink";
 import { Photo } from "@/app/components/Photo";
 import { Reveal } from "@/app/components/Reveal";
 import { Tangents } from "@/app/components/Tangents";
@@ -37,7 +38,7 @@ export function AboutView() {
 
       <section aria-labelledby="about-info" className="mt-24 grid gap-12 md:grid-cols-2 md:gap-10">
         <Reveal className="grid grid-cols-2 items-start gap-3">
-          <Photo photo={about.info.photos[0]} sizes={quarter} className="mt-8" captionClass="text-right" />
+          <Photo photo={about.info.photos[0]} sizes={quarter} className="mt-8" captionClass="text-right italic" />
           <Photo photo={about.info.photos[1]} sizes={quarter} className="mt-16" />
         </Reveal>
         <Reveal order={1}>
@@ -45,8 +46,10 @@ export function AboutView() {
             {about.info.label}
           </h2>
           <div className="mt-6 flex max-w-prose flex-col gap-5 text-base text-body">
-            {about.info.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+            {about.info.paragraphs.map((parts, index) => (
+              <p key={index}>
+                <InfoText parts={parts} />
+              </p>
             ))}
           </div>
         </Reveal>

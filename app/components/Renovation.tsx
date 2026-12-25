@@ -1,11 +1,13 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { site } from "@/app/config/site";
 import { SnowField } from "@/app/components/SnowField";
 
 export function Renovation() {
   const { label, title, body, width, send, sent } = site.renovation;
+  const home = usePathname() === "/";
   const [px, setPx] = useState<number | null>(null);
   const [done, setDone] = useState(false);
 
@@ -26,14 +28,14 @@ export function Renovation() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-canvas lg:hidden">
+    <div id="renovation" className={`${home ? "relative h-svh" : "fixed inset-0 z-50"} overflow-hidden bg-canvas lg:hidden`}>
       <SnowField />
       <p className="absolute top-4 left-gutter rounded-tile bg-canvas px-2 py-1 text-label tracking-normal text-ink tabular-nums">
         {px ? `${px}px / ${width}` : width}
       </p>
       <div
-        role="dialog"
-        aria-modal="true"
+        role={home ? "region" : "dialog"}
+        aria-modal={home ? undefined : true}
         aria-labelledby="renovation-title"
         aria-describedby="renovation-body"
         className="absolute inset-x-0 bottom-0 bg-linear-to-b from-canvas/0 via-canvas/90 to-canvas px-gutter pt-16 pb-10"

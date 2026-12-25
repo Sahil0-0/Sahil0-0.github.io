@@ -33,7 +33,7 @@ export const playCategories: PlayCategory[] = ["apps", "games", "sandbox"];
 export const projects: Project[] = [
   {
     slug: "under-25",
-    title: "UNDER25",
+    title: "Under25",
     subtitle: "Chat, KYC and rewards",
     groups: ["Dev", "Design"],
     sections: [

@@ -1,7 +1,8 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { InSwarmContent, swarmEntry } from "@/app/components/SwarmContent";
 import { typewriter } from "@/app/config/motion";
 
 type TypewriterProps = {
@@ -11,14 +12,20 @@ type TypewriterProps = {
 
 export function Typewriter({ words, className = "" }: TypewriterProps) {
   const reduce = useReducedMotion();
+  const inSwarmContent = useContext(InSwarmContent);
   const [index, setIndex] = useState(0);
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(() => (inSwarmContent && swarmEntry.running ? words[0].length : 0));
+  const [waited, setWaited] = useState(0);
   const [erasing, setErasing] = useState(false);
   const word = words[index];
   const full = count === word.length;
 
   useEffect(() => {
     if (reduce) return;
+    if (inSwarmContent && swarmEntry.running) {
+      const hold = setTimeout(() => setWaited((current) => current + 1), typewriter.hold * 1000);
+      return () => clearTimeout(hold);
+    }
     const wait = erasing
       ? count === 0
         ? typewriter.gap
@@ -39,7 +46,7 @@ export function Typewriter({ words, className = "" }: TypewriterProps) {
       }
     }, wait * 1000);
     return () => clearTimeout(timer);
-  }, [reduce, erasing, count, full, words.length]);
+  }, [reduce, inSwarmContent, waited, erasing, count, full, words.length]);
 
   if (reduce) return <p className={className}>{words.join(", ")}</p>;
 

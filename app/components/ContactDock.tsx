@@ -137,7 +137,7 @@ export function ContactDock({ group }: { group: NavGroup }) {
           )}
         </AnimatePresence>
       </motion.span>
-      <ul ref={list} aria-label={group.label} className="flex items-center justify-between px-sidebar-inset py-8">
+      <ul ref={list} aria-label={group.label} className="flex items-center justify-between px-sidebar-inset py-6">
         {group.links.map((link) => {
           const key = navKey(link);
           const dimmed = hoveredLink !== undefined && link !== hoveredLink;
