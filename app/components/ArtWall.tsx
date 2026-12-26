@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { artworks, wall } from "@/app/config/art";
 import { site } from "@/app/config/site";
+import { coast, throwSpeed, type Mark } from "@/app/lib/glide";
 
 type Layout = { scale: number; top: number; copies: number };
 
@@ -37,30 +38,37 @@ export function ArtWall() {
     let last = 0;
     let x = 0;
     let speed = 0;
-    let held: number | null = null;
+    let thrown = 0;
+    let trail: Mark[] | null = null;
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       const seconds = Math.min(0.05, (now - (last || now)) / 1000);
       last = now;
-      const paused = still.matches || held !== null || node.querySelector("[data-art]:hover") !== null;
+      const paused = still.matches || trail !== null || node.querySelector("[data-art]:hover") !== null;
       speed += ((paused ? 0 : wall.drift) - speed) * (1 - Math.exp(-seconds * 6));
-      x = (((x + speed * seconds) % tile) + tile) % tile;
+      const { by, speed: left } = coast(thrown, seconds);
+      thrown = left;
+      x = (((x + speed * seconds - by) % tile) + tile) % tile;
       if (strip.current) strip.current.style.transform = `translateX(${-x}px)`;
     };
     const press = (event: PointerEvent) => {
-      held = event.clientX;
+      if (event.button !== 0) return;
+      thrown = 0;
+      trail = [{ x: event.clientX, y: event.clientY, at: event.timeStamp }];
       node.setPointerCapture(event.pointerId);
     };
     const drag = (event: PointerEvent) => {
-      if (held === null) return;
-      x -= event.clientX - held;
-      held = event.clientX;
+      if (!trail) return;
+      x -= event.clientX - trail[trail.length - 1].x;
+      trail.push({ x: event.clientX, y: event.clientY, at: event.timeStamp });
     };
-    const drop = () => {
-      held = null;
+    const drop = (event: PointerEvent) => {
+      if (trail && !still.matches) thrown = throwSpeed(trail, event.timeStamp).x;
+      trail = null;
     };
     const wheel = (event: WheelEvent) => {
+      thrown = 0;
       x += Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
     };
 

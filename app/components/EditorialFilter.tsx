@@ -6,12 +6,13 @@ import { navMotion, projectNav } from "@/app/config/motion";
 import { useLayoutTick } from "@/app/hooks/useLayoutTick";
 
 const buttonClass =
-  "flex min-h-11 cursor-pointer items-center rounded-tile text-label font-medium tracking-normal text-quiet transition-colors duration-(--duration-color) ease-entry hover:text-ink active:text-ink active:duration-(--duration-press) aria-pressed:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:min-h-0";
+  "relative flex min-h-11 cursor-pointer items-center rounded-tile text-label font-medium tracking-normal text-quiet transition-colors duration-(--duration-color) ease-entry hover:text-ink active:text-ink active:duration-(--duration-press) aria-pressed:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:min-h-0 lg:before:absolute lg:before:-inset-2";
 
 type EditorialFilterProps = {
   label: string;
   options: string[];
   active: string;
+  underlined?: boolean;
   onChange: (option: string) => void;
   stacked?: boolean;
   marks?: Record<string, string>;
@@ -19,28 +20,45 @@ type EditorialFilterProps = {
   markLabel?: string;
 };
 
-export function EditorialFilter({ label, options, active, onChange, stacked = false, marks, marked = null, markLabel }: EditorialFilterProps) {
+export function EditorialFilter({ label, options, active, underlined = true, onChange, stacked = false, marks, marked = null, markLabel }: EditorialFilterProps) {
   const group = useRef<HTMLDivElement>(null);
   const labels = useRef(new Map<string, HTMLSpanElement>());
   const placed = useRef(false);
+  const drawn = useRef(false);
   const tick = useLayoutTick(group);
   const reduce = useReducedMotion();
   const left = useMotionValue(0);
   const right = useMotionValue(0);
   const y = useMotionValue(0);
-  const width = useTransform(() => right.get() - left.get());
+  const width = useTransform(() => Math.max(0, right.get() - left.get()));
 
   useEffect(() => {
     const text = labels.current.get(active);
     if (!text) return;
     const start = text.offsetLeft;
     const end = start + text.offsetWidth;
+    const first = !placed.current;
+    const opening = underlined && !drawn.current;
+    placed.current = true;
+    drawn.current = underlined;
+    if (!underlined) {
+      if (first || reduce) {
+        left.jump(end);
+        right.jump(end);
+        return;
+      }
+      const close = animate(left, right.get(), navMotion.stretch);
+      return () => close.stop();
+    }
     y.jump(text.offsetTop + text.offsetHeight);
-    if (!placed.current || reduce) {
+    if (first || reduce) {
       left.jump(start);
       right.jump(end);
-      placed.current = true;
       return;
+    }
+    if (opening) {
+      left.jump(start);
+      right.jump(start);
     }
     const forward = start > left.get();
     const lead = animate(forward ? right : left, forward ? end : start, navMotion.stretch);
@@ -49,7 +67,7 @@ export function EditorialFilter({ label, options, active, onChange, stacked = fa
       lead.stop();
       trail.stop();
     };
-  }, [active, tick, reduce, left, right, y]);
+  }, [active, underlined, tick, reduce, left, right, y]);
 
   return (
     <div ref={group} role="group" aria-label={label} className={`relative flex ${stacked ? "justify-between" : "gap-3"}`}>

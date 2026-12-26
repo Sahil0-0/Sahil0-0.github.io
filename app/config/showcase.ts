@@ -25,4 +25,13 @@ export const shots: Record<string, Shot[]> = {
     { src: "/work/reef.jpg", ratio: 1.2 },
     { src: "/work/wake.jpg", ratio: 1.5 },
   ],
+  pikcii: [
+    { src: "/work/pikcii-app.mp4", ratio: 1.07 },
+    { src: "/work/pikcii-mark.mp4", ratio: 1.6 },
+    { src: "/work/pikcii-turn.mp4", ratio: 0.8 },
+    { src: "/work/pikcii-load.mp4", ratio: 1.2 },
+    { src: "/work/pikcii-looks.webp", ratio: 1.78 },
+    { src: "/work/pikcii-icon.webp", ratio: 1 },
+    { src: "/work/pikcii-cut.mp4", ratio: 0.91 },
+  ],
 };

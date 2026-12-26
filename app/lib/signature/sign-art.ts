@@ -105,22 +105,27 @@ export function signalArtwork(){
   return {materials:surfaces.map(p=>p.mat),update};
 }
 
+const workFiles=[
+  "M135 136C126 164 128 201 142 202C158 202 176 172 185 153C180 178 181 202 195 201C215 199 237 164 245 129",
+  "M302 140C279 133 252 155 249 177C246 196 262 205 281 198C304 190 320 165 311 150C307 142 299 139 290 143",
+  "M348 140C348 160 339 184 334 206M339 176C350 155 368 136 395 145",
+  "M459 81C445 122 430 167 420 207M498 138C477 153 450 165 427 171C451 176 475 193 506 202",
+  "M299 230C282 215 259 223 250 251C240 283 233 309 221 338M201 282C225 277 252 273 280 272",
+  "M312 268C308 289 300 309 298 328M324 239L327 241",
+  "M369 215C358 252 343 295 340 329",
+  "M377 301C401 300 429 289 426 274C423 258 396 263 384 287C374 309 384 330 406 327C422 326 435 318 444 308",
+  "M518 268C502 258 479 266 480 279C482 294 514 292 512 309C508 330 474 333 459 319",
+];
+
 export function diskArtwork(){
   const canvas=document.createElement("canvas");canvas.width=640;canvas.height=414;
   const ctx=canvas.getContext("2d")!;
   ctx.fillStyle="#f0d9b2";ctx.fillRect(0,0,640,414);
-  ctx.strokeStyle="#9a857a";ctx.lineWidth=4;
+  ctx.strokeStyle="#c2a78f";ctx.lineWidth=4;
   for(let y=83;y<400;y+=62){ctx.beginPath();ctx.moveTo(25,y);ctx.lineTo(615,y);ctx.stroke();}
-  // Rival little error gremlin, chunky angular print from the user's palette.
-  ctx.save();ctx.translate(320,208);ctx.rotate(-.06);
-  const path=(points:number[][],color:string)=>{ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();};
-  path([[-172,-44],[-146,-125],[-74,-85],[62,-85],[118,-131],[150,-55],[188,-22],[161,112],[64,133],[-77,119],[-159,83]],"#392840");
-  path([[-153,-57],[-126,-90],[-89,-62],[-138,-31]],"#bd544f");
-  path([[119,-71],[132,-100],[145,-50],[104,-39]],"#eb9d69");
-  // Crooked eyes and a small zig-zag mouth give the disk a flustered expression.
-  ctx.strokeStyle="#f3dba9";ctx.lineWidth=19;ctx.lineCap="square";
-  for(const x of [-77,80]){ctx.beginPath();ctx.moveTo(x-27,-28);ctx.lineTo(x+25,22);ctx.moveTo(x+26,-29);ctx.lineTo(x-26,22);ctx.stroke();}
-  path([[-29,55],[0,42],[22,60],[48,46],[53,66],[21,82],[-2,65],[-28,76]],"#efad64");
+  ctx.save();ctx.translate(320,207);ctx.rotate(-.035);ctx.translate(-320,-207);
+  ctx.strokeStyle="#2a2036";ctx.lineWidth=9;ctx.lineCap=ctx.lineJoin="round";
+  for(const stroke of workFiles)ctx.stroke(new Path2D(stroke));
   ctx.restore();
   // Small hand-applied warning sticker with a broken spark motif.
   ctx.save();ctx.translate(83,309);ctx.rotate(-.22);

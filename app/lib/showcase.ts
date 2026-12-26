@@ -2,6 +2,7 @@ import { cubicBezier } from "motion/react";
 import { ease, showcase } from "@/app/config/motion";
 import type { Shot } from "@/app/config/showcase";
 import { curveFor, project, unproject } from "@/app/lib/curve";
+import { coast, throwSpeed, type Mark } from "@/app/lib/glide";
 import { createPainter } from "@/app/lib/shot-painter";
 
 export type Row = { slug: string; shots: Shot[]; node: HTMLElement };
@@ -13,7 +14,7 @@ type Options = {
   onOpen: (slug: string) => void;
 };
 
-type Hold = { id: number; x: number; moved: boolean; slug: string | null; row: number; trail: { x: number; at: number }[] };
+type Hold = { id: number; x: number; moved: boolean; slug: string | null; row: number; trail: Mark[] };
 
 const places = new Map<string, number>();
 const placeOf = (slug: string) => places.get(slug) ?? 0;
@@ -29,7 +30,7 @@ export function openShowcase(root: HTMLElement, host: HTMLElement, rows: Row[], 
   const wake = () => {
     if (!raf) raf = requestAnimationFrame(frame);
   };
-  const painter = createPainter(canvas, tile, wake);
+  const painter = createPainter(canvas, tile, options.still, wake);
   if (!painter) {
     canvas.remove();
     return null;
@@ -120,9 +121,9 @@ export function openShowcase(root: HTMLElement, host: HTMLElement, rows: Row[], 
       const away = arriving >= showcase.enter ? 0 : 1 - settle(Math.max(0, arriving) / showcase.enter);
       if (away > 0) busy = true;
       if (strip.speed) {
-        move(strip.slug, strip.speed * showcase.glide * (1 - Math.exp(-seconds / showcase.glide)));
-        strip.speed *= Math.exp(-seconds / showcase.glide);
-        if (Math.abs(strip.speed) < showcase.rest) strip.speed = 0;
+        const { by, speed } = coast(strip.speed, seconds);
+        move(strip.slug, by);
+        strip.speed = speed;
         busy = true;
       }
       if (leaning(strip, seconds)) busy = true;
@@ -154,7 +155,7 @@ export function openShowcase(root: HTMLElement, host: HTMLElement, rows: Row[], 
     event.preventDefault();
     strips[found.row].speed = 0;
     root.setPointerCapture(event.pointerId);
-    hold = { id: event.pointerId, x: event.clientX, moved: false, slug: found.slug, row: found.row, trail: [{ x: event.clientX, at: event.timeStamp }] };
+    hold = { id: event.pointerId, x: event.clientX, moved: false, slug: found.slug, row: found.row, trail: [{ x: event.clientX, y: event.clientY, at: event.timeStamp }] };
     point();
   };
 
@@ -170,7 +171,7 @@ export function openShowcase(root: HTMLElement, host: HTMLElement, rows: Row[], 
         move(strips[hold.row].slug, event.clientX - from);
         wake();
       }
-      if (hold.moved) hold.trail.push({ x: event.clientX, at: event.timeStamp });
+      if (hold.moved) hold.trail.push({ x: event.clientX, y: event.clientY, at: event.timeStamp });
     }
     point();
   };
@@ -183,11 +184,7 @@ export function openShowcase(root: HTMLElement, host: HTMLElement, rows: Row[], 
       if (slug && event.type === "pointerup") options.onOpen(slug);
       return;
     }
-    const recent = trail.filter((mark) => event.timeStamp - mark.at < showcase.window * 1000);
-    if (recent.length > 1 && !options.still) {
-      const time = (recent[recent.length - 1].at - recent[0].at) / 1000;
-      if (time > 0) strips[row].speed = (recent[recent.length - 1].x - recent[0].x) / time;
-    }
+    if (!options.still) strips[row].speed = throwSpeed(trail, event.timeStamp).x;
     point();
     wake();
   };

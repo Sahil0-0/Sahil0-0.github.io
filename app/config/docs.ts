@@ -3,7 +3,25 @@ export type Fact = { label: string; values: string[] };
 export type Block = string | string[];
 
 export type Picture =
-  "phones" | "bp" | "olive" | "reef" | "water" | "wake" | "crosswind" | "scarab" | "review" | "form" | "event" | "polish";
+  | "phones"
+  | "bp"
+  | "olive"
+  | "reef"
+  | "water"
+  | "wake"
+  | "crosswind"
+  | "scarab"
+  | "review"
+  | "form"
+  | "event"
+  | "polish"
+  | "pikcii-app"
+  | "pikcii-turn"
+  | "pikcii-looks"
+  | "pikcii-cut"
+  | "pikcii-mark"
+  | "pikcii-load"
+  | "pikcii-icon";
 
 export type DocSection = { title: string; body: Block[]; picture?: Picture };
 
@@ -15,14 +33,20 @@ export type Chapter = {
   line: string;
   summary?: string;
   picture?: Picture;
-  facts: Fact[];
+  tile?: boolean;
+  facts?: Fact[];
+  body?: Block[];
   outline?: boolean;
   sections?: DocSection[];
 };
 
+export type Logo = "face";
+
 export type ProjectDoc = {
   line?: string;
-  about?: string[];
+  logo?: Logo;
+  website?: string;
+  about?: Block[];
   facts?: Fact[];
   picture?: Picture;
   chapters?: Chapter[];
@@ -555,6 +579,118 @@ export const docs: Record<string, ProjectDoc> = {
             body: ["One wind moves the floating objects, the spray and the wake together."],
           },
         ],
+      },
+    ],
+  },
+  pikcii: {
+    line: "Pictures into text art.",
+    logo: "face",
+    website: "https://pikcii.pages.dev",
+    about: [
+      "Pikcii redraws any picture with text characters. Bring in a picture, pick a look, adjust it until it feels right, then copy it or save it.",
+      "It runs entirely in the browser, so the picture never leaves your device.",
+      [
+        "Eight ready-made looks, plus Shuffle",
+        "Controls for characters, light, colour and framing",
+        "Background removal without AI",
+        "Copy as text, or save as TXT or PNG",
+      ],
+    ],
+    facts: [
+      {
+        label: "Built with",
+        values: ["React", "TypeScript", "Canvas"],
+      },
+      {
+        label: "Add a picture",
+        values: ["Choose", "Drop", "Paste"],
+      },
+      {
+        label: "Take it with you",
+        values: ["Copy", "TXT", "PNG"],
+      },
+    ],
+    picture: "pikcii-app",
+    chapters: [
+      {
+        slug: "picture-to-text",
+        title: "Picture to text",
+        group: "The app",
+        line: "Matching shapes, not only brightness.",
+        summary: "The picture is cut into small cells, and each cell becomes the character that looks most like it.",
+        body: [
+          [
+            "Where there is an edge, the closest shape wins, which keeps outlines sharp",
+            "Where it is flat, the closest brightness wins, which keeps shading smooth",
+          ],
+        ],
+        picture: "pikcii-turn",
+      },
+      {
+        slug: "looks",
+        title: "Looks",
+        group: "The app",
+        line: "Eight styles, one press each.",
+        summary:
+          "A look sets the paper, the ink and the characters in one press: Paper, Classic, Terminal, Full colour, Blocks, Binary, Sketch and Dusk. Shuffle mixes a new one.",
+        picture: "pikcii-looks",
+      },
+      {
+        slug: "controls",
+        title: "Controls",
+        group: "The app",
+        line: "Everything behind a look, by hand.",
+        summary: "Every setting behind a look can be changed by hand, and the picture updates as you go.",
+        body: [
+          [
+            "Characters: detail, edge detail, line spacing, character set and shading",
+            "Light: brightness, contrast, midtones, sharpness, auto levels and invert",
+            "Colour: dark or light paper, with plain, picture or duotone ink",
+            "Frame: remove background, rotate, mirror and PNG size",
+          ],
+        ],
+      },
+      {
+        slug: "remove-background",
+        title: "Remove background",
+        group: "The app",
+        line: "Finding the subject without AI.",
+        summary:
+          "One switch keeps the subject and clears the rest. It learns the colours of both sides, then cuts along the strongest edges between them, with no AI model to download.",
+        body: ["Cut strength decides how much goes. Busy scenes, and subjects that share colours with their background, are the hard ones."],
+        picture: "pikcii-cut",
+      },
+      {
+        slug: "copy-and-save",
+        title: "Copy and save",
+        group: "The app",
+        line: "Text, TXT or PNG.",
+        summary: "Copy the result as plain text, or save it as a TXT file or a PNG. A PNG can be up to three times larger, with a transparent background.",
+      },
+      {
+        slug: "logo",
+        also: ["logo-and-loader"],
+        title: "Logo",
+        group: "Design",
+        line: "A wink you can type.",
+        picture: "pikcii-mark",
+        tile: true,
+      },
+      {
+        slug: "loader",
+        title: "Loader",
+        group: "Design",
+        line: "The same face, waiting with you.",
+        picture: "pikcii-load",
+        tile: true,
+      },
+      {
+        slug: "icon",
+        title: "Icon",
+        group: "Design",
+        line: "The face on its own.",
+        picture: "pikcii-icon",
+        tile: true,
       },
     ],
   },

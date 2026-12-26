@@ -449,3 +449,80 @@
     animation: fade-in 0.3s ease-out 0.22s backwards;
   }
 }
+
+.doc-heading {
+  scale: calc(1 - var(--dock, 0) * 0.6);
+  transform-origin: 0 0;
+}
+
+.logo-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+}
+
+.logo-face {
+  width: 1.2em;
+  overflow: visible;
+}
+
+.logo-letter {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo-title {
+    --start: 0.4s;
+  }
+
+  .logo-face [data-replay] {
+    --start: 0s;
+  }
+
+  .logo-face {
+    animation: logo-slide 0.5s cubic-bezier(0.65, 0, 0.2, 1) calc(var(--start) + 0.24s) backwards;
+  }
+
+  .logo-spoke {
+    animation: logo-wink 0.32s ease-in-out calc(var(--start) + 0.08s);
+  }
+
+  .logo-star {
+    animation: logo-turn 0.42s cubic-bezier(0.45, 0, 0.18, 1) calc(var(--start) + 0.34s);
+  }
+
+  .logo-letter {
+    animation: logo-rise 0.36s ease-out calc(var(--start) + 0.56s + var(--order) * 0.044s) backwards;
+  }
+}
+
+@keyframes logo-slide {
+  from {
+    transform: translateX(1.45em);
+  }
+}
+
+@keyframes logo-wink {
+  36%,
+  54% {
+    transform: rotate(0deg) scaleX(0.92);
+  }
+}
+
+@keyframes logo-turn {
+  to {
+    transform: rotate(120deg);
+  }
+}
+
+@keyframes logo-rise {
+  from {
+    transform: translate(-0.1em, 0.2em);
+    opacity: 0;
+  }
+
+  72% {
+    transform: translateY(-0.02em);
+    opacity: 1;
+  }
+}

@@ -482,6 +482,7 @@ export function SignatureHero() {
       const t = reduced ? total : Math.min(10, (now-start)/1000*arrival);
       wall.recede(shared.skipped()?1:smooth(t/1.2));
       if(parked!==docked.current){parked=docked.current;clearFocus();}
+      if(!drawn)motion.dock=spring(parked?1:0);
       const activeFocus=focusRef.current;
       const spinGoal=spinRequest.current*Math.PI*2,nameGoal=nameRequest.current*Math.PI*2;
       const spinning=Math.abs(spinGoal-motion.spin.x)>.0006||Math.abs(nameGoal-motion.name.x)>.0006;
@@ -743,6 +744,7 @@ export function SignatureHero() {
   const hourAngle=(hours%12)*30+minutes*.5, minuteAngle=minutes*6;
   return (
     <div className="signature-track">
+      <span id="about" aria-hidden="true" className="absolute" style={{top:"var(--spacing-runway)"}} />
     <section ref={stage} id="signature" aria-label="Sahil Singh — interactive signature mast" className="signature-hero" data-mode="loading" data-docked={aside} data-turns={turns} tabIndex={turns?0:undefined} aria-describedby="signature-instructions" style={{position:"sticky",top:0,isolation:"isolate",zIndex:50,width:"100%",height:"100svh",overflow:"hidden",background:"var(--color-canvas)"}}>
       <p id="signature-instructions" className="sr-only">Scroll a little to slide the mast aside and read about Sahil.</p>
       <div className="signature-fallback-spine" aria-hidden="true"/>
@@ -768,7 +770,7 @@ export function SignatureHero() {
       </div>
       <div data-mast-key="work" className="signature-module signature-work">
         <Link href="/work" data-focus-key="work" onFocus={e=>{if(!e.currentTarget.matches(":focus-visible"))return;const b=e.currentTarget.getBoundingClientRect();pinNote(stage.current,note.current,b.left+b.width/2,b.top+b.height/2);focus("work");}} onBlur={blur} onClick={jump} aria-label="Selected work">
-          <span className="signature-disk-fallback" aria-hidden="true">×　×</span>
+          <span className="signature-disk-fallback" aria-hidden="true">work files</span>
         </Link>
       </div>
       <div data-mast-key="clock" className="signature-module signature-clock">

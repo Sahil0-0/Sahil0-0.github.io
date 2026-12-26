@@ -1,5 +1,6 @@
 import { showcase } from "@/app/config/motion";
 import type { Shot } from "@/app/config/showcase";
+import { isClip } from "@/app/lib/clip";
 import type { Curve } from "@/app/lib/curve";
 import { drawName } from "@/app/lib/name-card";
 
@@ -51,9 +52,8 @@ void main() {
 type Picture = { texture: WebGLTexture; width: number; height: number; since: number; video?: HTMLVideoElement; seen: boolean };
 
 const parse = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255);
-const moving = /\.(mp4|webm)$/;
 
-export function createPainter(canvas: HTMLCanvasElement, tile: string, wake: () => void) {
+export function createPainter(canvas: HTMLCanvasElement, tile: string, still: boolean, wake: () => void) {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true });
   const program = gl?.createProgram();
   if (!gl || !program) return null;
@@ -111,8 +111,8 @@ export function createPainter(canvas: HTMLCanvasElement, tile: string, wake: () 
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, video ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR);
-    if (!video) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);
     if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     pictures.set(src, { texture, width, height, since: performance.now(), video, seen: true });
     wake();
@@ -120,10 +120,11 @@ export function createPainter(canvas: HTMLCanvasElement, tile: string, wake: () 
 
   const load = (src: string) => {
     pictures.set(src, null);
-    if (moving.test(src)) {
+    if (isClip(src)) {
       const video = document.createElement("video");
       Object.assign(video, { muted: true, loop: true, playsInline: true, src });
-      video.addEventListener("loadeddata", () => add(src, video, video.videoWidth, video.videoHeight), { once: true });
+      video.addEventListener(still ? "seeked" : "loadeddata", () => add(src, video, video.videoWidth, video.videoHeight), { once: true });
+      if (still) video.currentTime = showcase.poster;
       return;
     }
     const image = new Image();
@@ -171,7 +172,8 @@ export function createPainter(canvas: HTMLCanvasElement, tile: string, wake: () 
       if (picture) {
         if (picture.video && !picture.seen) {
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture.video);
-          if (picture.video.paused) picture.video.play().catch(() => {});
+          gl.generateMipmap(gl.TEXTURE_2D);
+          if (!still && picture.video.paused) picture.video.play().catch(() => {});
         }
         picture.seen = true;
         shown = Math.min(1, (now - picture.since) / (showcase.fade * 1000));
@@ -186,7 +188,7 @@ export function createPainter(canvas: HTMLCanvasElement, tile: string, wake: () 
       let playing = false;
       pictures.forEach((picture) => {
         if (!picture?.video) return;
-        if (picture.seen) playing = true;
+        if (picture.seen) playing = !still;
         else picture.video.pause();
       });
       return playing;

@@ -123,6 +123,9 @@ export function NavSection({ label, links: all, filter: options, size = "text-ba
   const isApart = (link: NavLink) => options?.apart !== undefined && !!link.tags?.includes(options.apart);
   const order = options ? [options.all, ...options.options] : [];
   const routed = all.find((link) => !link.external && owns(link, selected));
+  const top = !swap && selected === site.nav.workPath.slice(1);
+  const named = options?.options.find((option) => option.toLowerCase() === selected);
+  const inUse = top || named !== undefined || routed !== undefined;
   const home = routed?.tags?.find((tag) => options?.options.includes(tag)) ?? null;
 
   const turn = (next: string) => {
@@ -133,10 +136,8 @@ export function NavSection({ label, links: all, filter: options, size = "text-ba
 
   if (options && selected !== route) {
     setRoute(selected);
-    const named = options.options.find((option) => option.toLowerCase() === selected);
-    const top = selected === site.nav.workPath.slice(1) ? options.all : undefined;
     const apart = routed && isApart(routed) ? options.apart : undefined;
-    const next = named ?? (swap ? home : (apart ?? top));
+    const next = named ?? (swap ? home : (apart ?? (top ? options.all : undefined)));
     if (next && next !== filter) turn(next);
   }
 
@@ -315,6 +316,7 @@ export function NavSection({ label, links: all, filter: options, size = "text-ba
       label={`${site.nav.filter} ${label}`}
       options={order.filter((option): option is string => option !== undefined)}
       active={filter}
+      underlined={inUse}
       onChange={choose}
       marks={options.marks}
       stacked={options.stacked}
