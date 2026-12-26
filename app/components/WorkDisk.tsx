@@ -225,7 +225,7 @@ export function WorkDisk() {
     <>
       {!isHome(pathname) && (
         <Link
-          href="/"
+          href={site.nav.backPath}
           aria-label={site.nav.back}
           className="fixed z-20 hidden rounded-ticket focus-visible:outline-2 focus-visible:outline-ink lg:block"
           style={spotStyle}

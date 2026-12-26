@@ -8,6 +8,7 @@ import { SwarmContent } from "@/app/components/SwarmContent";
 import { HomeHero } from "@/app/components/HomeHero";
 import { Renovation } from "@/app/components/Renovation";
 import { SelectionHandles } from "@/app/components/SelectionHandles";
+import { SkipLink } from "@/app/components/SkipLink";
 import { WorkDisk } from "@/app/components/WorkDisk";
 import { site } from "@/app/config/site";
 import "./globals.css";
@@ -39,10 +40,11 @@ export default function RootLayout({
         <div className="hidden lg:contents">
           <MotionProvider>
             <NavStateProvider>
+              <SkipLink />
               <WorkDisk />
               <PortfolioChrome />
               <PageTransition />
-              <main id="content" className="page-chrome empty:hidden px-gutter pt-8 pb-16 lg:mr-sidebar lg:px-gutter-lg lg:pt-10">
+              <main id="content" tabIndex={-1} className="page-chrome outline-none empty:hidden px-gutter pt-8 pb-16 lg:mr-sidebar lg:px-gutter-lg lg:pt-10">
                 <SwarmContent>{children}</SwarmContent>
               </main>
             </NavStateProvider>

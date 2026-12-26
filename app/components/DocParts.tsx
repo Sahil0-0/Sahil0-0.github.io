@@ -1,9 +1,9 @@
 import Image from "next/image";
-import { Children, isValidElement } from "react";
+import type { ReactNode } from "react";
+import { Clip } from "@/app/components/Clip";
 import { Drawing, isDrawing } from "@/app/components/Drawing";
-import { Reveal } from "@/app/components/Reveal";
-import { entry } from "@/app/config/motion";
 import type { Block, DocSection, Fact, Picture } from "@/app/config/docs";
+import { isClip } from "@/app/lib/clip";
 
 const images: Partial<Record<Picture, { src: string; width: number; height: number; cutout?: boolean }>> = {
   bp: { src: "/work/bp.jpg", width: 300, height: 234 },
@@ -13,11 +13,22 @@ const images: Partial<Record<Picture, { src: string; width: number; height: numb
   wake: { src: "/work/wake.jpg", width: 980, height: 650 },
   crosswind: { src: "/work/crosswind.webp", width: 1000, height: 513, cutout: true },
   scarab: { src: "/work/scarab.webp", width: 1000, height: 405, cutout: true },
+  "pikcii-app": { src: "/work/pikcii-app.mp4", width: 1024, height: 960 },
+  "pikcii-turn": { src: "/work/pikcii-turn.mp4", width: 800, height: 1000 },
+  "pikcii-looks": { src: "/work/pikcii-looks.webp", width: 1138, height: 640 },
+  "pikcii-cut": { src: "/work/pikcii-cut.mp4", width: 800, height: 880 },
+  "pikcii-mark": { src: "/work/pikcii-mark.mp4", width: 1024, height: 640 },
+  "pikcii-load": { src: "/work/pikcii-load.mp4", width: 768, height: 640 },
+  "pikcii-icon": { src: "/work/pikcii-icon.webp", width: 640, height: 640 },
 };
 
 const frameClass = "mb-12 overflow-hidden rounded-tile bg-tile";
 
-export function Shot({ picture }: { picture: Picture }) {
+export function GroupLabel({ children }: { children: ReactNode }) {
+  return <p className="mt-20 mb-8 border-t border-rule pt-6 text-label font-medium text-quiet uppercase">{children}</p>;
+}
+
+export function Shot({ picture, square }: { picture: Picture; square?: boolean }) {
   if (picture === "phones") {
     return (
       <div className={`${frameClass} shot-phones`}>
@@ -36,9 +47,14 @@ export function Shot({ picture }: { picture: Picture }) {
   const image = images[picture];
   if (!image) return null;
   const { cutout, ...source } = image;
+  const fit = square ? "aspect-square object-cover" : "h-auto";
   return (
     <div className={`${frameClass} ${cutout ? "shot-night" : ""}`}>
-      <Image {...source} alt="" draggable={false} className="block w-full" />
+      {isClip(source.src) ? (
+        <Clip {...source} className={`block w-full ${fit}`} />
+      ) : (
+        <Image {...source} alt="" draggable={false} className={`block w-full ${fit}`} />
+      )}
     </div>
   );
 }
@@ -78,36 +94,14 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
   );
 }
 
-export function PartTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="mb-3 text-part font-medium text-ink">{children}</h2>;
-}
-
-export function Section({ id, section }: { id: string; section: DocSection }) {
+export function Section({ section }: { section: DocSection }) {
   return (
-    <div>
-      <section id={id} className="mb-12 scroll-mt-28">
-        <PartTitle>{section.title}</PartTitle>
+    <>
+      <div className="mb-12">
+        <h3 className="mb-3 text-part font-medium text-ink">{section.title}</h3>
         <Blocks blocks={section.body} />
-      </section>
+      </div>
       {section.picture && <Shot picture={section.picture} />}
-    </div>
-  );
-}
-
-export function DocPage({ kicker, title, children }: { kicker: string; title: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <article className="col-start-2 text-read text-body">
-      {[
-        <header key="title">
-          <p className="text-base text-quiet">{kicker}</p>
-          <h1 className="mt-2 text-doc font-medium text-balance text-ink">{title}</h1>
-        </header>,
-        ...Children.toArray(children),
-      ].map((part, index) => (
-        <Reveal key={isValidElement(part) ? part.key : index} lateOrder={Math.min(index, entry.columns)}>
-          {part}
-        </Reveal>
-      ))}
-    </article>
+    </>
   );
 }

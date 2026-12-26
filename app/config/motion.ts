@@ -89,9 +89,15 @@ export const showcase = {
   window: 0.1,
   click: 5,
   fade: 0.3,
+  poster: 0.05,
   clip: { top: 12.5, bottom: 10 },
   name: { height: 640, size: 56, inset: 64 },
   lean: { reach: 18, pace: 1400, lag: [0.09, 0.17] },
+};
+
+export const sheet = {
+  line: 0.22,
+  dwell: 80,
 };
 
 export const projectNav = {

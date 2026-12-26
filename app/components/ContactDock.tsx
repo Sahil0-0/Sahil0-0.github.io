@@ -20,7 +20,7 @@ import { useUnit } from "@/app/hooks/useUnit";
 type Slot = { centre: number; width: number };
 
 const linkClass =
-  "relative mx-0! flex size-4 items-center px-0! text-ink before:absolute before:-inset-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink";
+  "relative mx-0! flex size-4 items-center px-0! text-ink before:absolute before:-inset-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink";
 
 const captionClass = "text-caption whitespace-nowrap text-ink";
 

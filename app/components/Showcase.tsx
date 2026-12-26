@@ -4,12 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { Clip } from "@/app/components/Clip";
 import { CollabTitle } from "@/app/components/CollabTitle";
 import { Icon } from "@/app/components/Icon";
 import { focusClass, pressClass } from "@/app/config/controlStyle";
 import { site } from "@/app/config/site";
 import { useClippedHeadings } from "@/app/hooks/useClippedHeadings";
 import { useNavState } from "@/app/hooks/useNavState";
+import { isClip } from "@/app/lib/clip";
 import { openShowcase } from "@/app/lib/showcase";
 import type { ShowcaseRow } from "@/app/lib/rows";
 
@@ -56,7 +58,7 @@ export function Showcase({ title, rows }: { title: string; rows: ShowcaseRow[] }
       <div ref={stage} aria-hidden className="pointer-events-none fixed inset-y-0 right-sidebar left-0" />
       <header className="showcase-bar sticky top-0 z-2 flex items-center gap-6 px-(--gutter) pt-22 pb-10">
         <Link
-          href="/"
+          href={site.nav.backPath}
           aria-label={site.nav.back}
           className={`showcase-back grid size-10 shrink-0 place-items-center rounded-full bg-tile text-ink hover:bg-chip ${focusClass} ${pressClass}`}
         >
@@ -126,7 +128,10 @@ export function Showcase({ title, rows }: { title: string; rows: ShowcaseRow[] }
                       style={{ aspectRatio: ratio, background: tone }}
                     >
                       {name && <CollabTitle text={name} />}
-                      {src && <Image src={src} alt="" fill draggable={false} className={whole ? "object-contain" : "object-cover"} />}
+                      {src && isClip(src) && <Clip src={src} className="absolute inset-0 size-full object-cover" />}
+                      {src && !isClip(src) && (
+                        <Image src={src} alt="" fill draggable={false} className={whole ? "object-contain" : "object-cover"} />
+                      )}
                     </a>
                   ))}
                 </div>

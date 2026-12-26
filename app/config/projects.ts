@@ -63,7 +63,7 @@ export const projects: Project[] = [
   { slug: "weather-widget", title: "Weather Widget", subtitle: "Home screen widget", groups: ["Play"], category: "apps" },
   { slug: "finance-tracker", title: "Finance Tracker", groups: ["Play"], category: "apps" },
   { slug: "near-liquor", title: "Near Liquor", groups: ["Play"], category: "apps" },
-  { slug: "ascii-image-generator", title: "ASCII Image Generator", groups: ["Play"], category: "apps" },
+  { slug: "pikcii", title: "Pikcii", subtitle: "Pictures into text art", groups: ["Play"], category: "apps" },
   { slug: "timeline", title: "Timeline", groups: ["Play"], category: "apps" },
   { slug: "sen", title: "SEN", groups: ["Play"], category: "apps" },
   { slug: "rip-tide", title: "Rip Tide", subtitle: "Pixel-art hoverboard game", groups: ["Play"], category: "games" },

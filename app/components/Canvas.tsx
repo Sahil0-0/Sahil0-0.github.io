@@ -7,6 +7,7 @@ import { frames as boards, starterFrames, type Frame } from "@/app/config/canvas
 import { controlClass, focusClass, pageClass, pressClass } from "@/app/config/controlStyle";
 import type { Project } from "@/app/config/projects";
 import { site } from "@/app/config/site";
+import { coast, throwSpeed, type Mark } from "@/app/lib/glide";
 import { docFor, kindsOf, lineFor } from "@/app/lib/work";
 
 const zoomRange = [0.15, 3];
@@ -16,7 +17,7 @@ const grid = { size: 32, from: 16, to: 40 };
 
 const zoomClass = `h-8 min-w-8 rounded-full text-quiet hover:text-ink ${focusClass} ${pressClass}`;
 
-function Note({ project, slug, onRead }: { project: Project; slug: string | null; onRead: (key: string) => void }) {
+function Note({ project, slug }: { project: Project; slug: string | null }) {
   const chapter = docFor(project).chapters?.find((item) => item.slug === slug);
   return (
     <div className="canvas-note">
@@ -26,7 +27,6 @@ function Note({ project, slug, onRead }: { project: Project; slug: string | null
       {chapter && (
         <a
           href={`#${project.slug}-${chapter.slug}`}
-          onClick={() => onRead(`${project.slug}-${chapter.slug}`)}
           className="mt-6 inline-block text-quiet underline decoration-dotted underline-offset-8 hover:text-ink"
         >
           {site.work.open}
@@ -36,20 +36,19 @@ function Note({ project, slug, onRead }: { project: Project; slug: string | null
   );
 }
 
-function FrameBody({ frame, project, onRead }: { frame: Frame; project: Project; onRead: (key: string) => void }) {
+function FrameBody({ frame, project }: { frame: Frame; project: Project }) {
   if ("image" in frame) return <Image src={frame.image} alt="" width={frame.width} height={frame.height} draggable={false} />;
-  if ("note" in frame) return <Note project={project} slug={frame.note} onRead={onRead} />;
+  if ("note" in frame) return <Note project={project} slug={frame.note} />;
   if ("drawing" in frame) return <Drawing name={frame.drawing} />;
   return <p className="canvas-blank">{site.work.blank}</p>;
 }
 
-type CanvasProps = { project: Project; onRead: (key: string) => void };
-
-export function Canvas({ project, onRead }: CanvasProps) {
+export function Canvas({ project }: { project: Project }) {
   const board = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
   const camera = useRef({ x: 0, y: 0, zoom: 1 });
-  const grab = useRef<{ index: number | null; x: number; y: number } | null>(null);
+  const grab = useRef<{ index: number | null; trail: Mark[] } | null>(null);
+  const gliding = useRef(0);
   const [frames, setFrames] = useState(boards[project.slug] ?? starterFrames);
   const [stack, setStack] = useState<number[]>([]);
   const [picked, setPicked] = useState<number | null>(null);
@@ -68,19 +67,23 @@ export function Canvas({ project, onRead }: CanvasProps) {
     setZoom(zoom);
   }, []);
 
+  const halt = useCallback(() => cancelAnimationFrame(gliding.current), []);
+
   const scale = useCallback(
     (amount: number, x: number, y: number) => {
+      halt();
       const from = camera.current;
       const zoom = Math.min(zoomRange[1], Math.max(zoomRange[0], from.zoom * amount));
       const ratio = zoom / from.zoom;
       camera.current = { x: x - (x - from.x) * ratio, y: y - (y - from.y) * ratio, zoom };
       paint();
     },
-    [paint],
+    [halt, paint],
   );
 
   const fit = useCallback(
     (items: Frame[]) => {
+      halt();
       if (!board.current) return;
       const { offsetWidth, offsetHeight } = board.current;
       const left = Math.min(...items.map((item) => item.x));
@@ -98,7 +101,7 @@ export function Canvas({ project, onRead }: CanvasProps) {
       };
       paint();
     },
-    [paint],
+    [halt, paint],
   );
 
   useEffect(() => {
@@ -109,6 +112,7 @@ export function Canvas({ project, onRead }: CanvasProps) {
     observer.observe(node);
     const wheel = (event: WheelEvent) => {
       event.preventDefault();
+      halt();
       if (event.ctrlKey || event.metaKey) {
         scale(Math.exp(-Math.max(-60, Math.min(60, event.deltaY)) * 0.01), event.clientX, event.clientY);
         return;
@@ -119,29 +123,31 @@ export function Canvas({ project, onRead }: CanvasProps) {
     };
     node.addEventListener("wheel", wheel, { passive: false });
     return () => {
+      halt();
       observer.disconnect();
       node.removeEventListener("wheel", wheel);
     };
-  }, [project.slug, fit, paint, scale]);
+  }, [project.slug, fit, halt, paint, scale]);
 
   const press = (event: React.PointerEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
     if (event.button > 1 || target.closest("a, button")) return;
+    halt();
     const node = target.closest<HTMLElement>("[data-frame]");
     const index = node ? Number(node.dataset.frame) : null;
     setPicked(index);
     if (index !== null) setStack((current) => [...current.filter((item) => item !== index), index]);
-    grab.current = { index, x: event.clientX, y: event.clientY };
+    grab.current = { index, trail: [{ x: event.clientX, y: event.clientY, at: event.timeStamp }] };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const drag = (event: React.PointerEvent<HTMLDivElement>) => {
     const held = grab.current;
     if (!held) return;
-    const x = event.clientX - held.x;
-    const y = event.clientY - held.y;
-    held.x = event.clientX;
-    held.y = event.clientY;
+    const last = held.trail[held.trail.length - 1];
+    const x = event.clientX - last.x;
+    const y = event.clientY - last.y;
+    held.trail.push({ x: event.clientX, y: event.clientY, at: event.timeStamp });
     if (held.index === null) {
       camera.current.x += x;
       camera.current.y += y;
@@ -154,8 +160,24 @@ export function Canvas({ project, onRead }: CanvasProps) {
     );
   };
 
-  const drop = () => {
+  const drop = (event: React.PointerEvent<HTMLDivElement>) => {
+    const held = grab.current;
     grab.current = null;
+    if (!held || held.index !== null || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let speed = throwSpeed(held.trail, event.timeStamp);
+    let last = performance.now();
+    const glide = (now: number) => {
+      const seconds = Math.min(0.05, Math.max(0, now - last) / 1000);
+      last = now;
+      const across = coast(speed.x, seconds);
+      const down = coast(speed.y, seconds);
+      speed = { x: across.speed, y: down.speed };
+      camera.current.x += across.by;
+      camera.current.y += down.by;
+      paint();
+      if (speed.x || speed.y) gliding.current = requestAnimationFrame(glide);
+    };
+    if (speed.x || speed.y) gliding.current = requestAnimationFrame(glide);
   };
 
   const step = (amount: number) => {
@@ -190,7 +212,7 @@ export function Canvas({ project, onRead }: CanvasProps) {
             } as React.CSSProperties}
           >
             <span className="canvas-label">{frame.label}</span>
-            <FrameBody frame={frame} project={project} onRead={onRead} />
+            <FrameBody frame={frame} project={project} />
             <span className="canvas-size">
               {frame.width} × {frame.height}
             </span>
